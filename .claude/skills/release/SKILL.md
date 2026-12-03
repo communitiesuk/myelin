@@ -80,7 +80,7 @@ Must print nothing.
 
 Then regenerate what the manifest carries rather than reading it. Run `skills/setup/scripts/render-requirements.sh` and update every place in the README or on the site its output covers, replacing only the marked generated pieces and keeping their markers, so no one hand-edits them out of step with `skills/setup/manifest.json`.
 
-Then read `README.md` and `site/content/` once for everything the manifest does **not** carry, looking for any statement the tree contradicts, and fix it on this branch if found. Name the model floor explicitly: compare each place it appears (today `README.md` and the "Model requirements" section of `site/content/docs/skills.md`) with each skill's `compatibility` frontmatter. A dated entry (`changes/`, `summaries/`) is judged as of its date.
+Then read `README.md` and `site/content/` once for everything the manifest does **not** carry, looking for any statement the tree contradicts, and fix it on this branch if found. Name the model floor explicitly: compare each place it appears (today `README.md` and `site/content/docs/requirements.md`) with each skill's `compatibility` frontmatter. A dated entry (`changes/`, `summaries/`) is judged as of its date.
 
 ## 8. Gate 5 — notes
 
