@@ -206,9 +206,6 @@ and no `main` to move.
 - Release notes are the first mechanical consumer of ADR 0004's
   trailers. Until the history skill exists they are a `git log`
   between two tags; when it exists it can take the job over.
-- What the manifest carries is regenerated (ADR 0013) rather than
-  read; everything else in the README and on the site, the model
-  floor included, is a read at release time.
 - `.claude/` gains tracked content. ADR 0003's worktree bootstrap
   copies that directory for its untracked files, and is unaffected.
 - The eval runner can score any git ref, so an old release can be
