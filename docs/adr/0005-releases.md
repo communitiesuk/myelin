@@ -116,9 +116,10 @@ and `main` does not move.
    recorded by the plan, not fixed here. The first release has no
    previous run, so its own run is the record and cannot fail this
    gate.
-4. **Documentation.** The `README.md` names exactly the skills in
-   the package, and no statement in it contradicts the tree. The
-   first half is mechanical; the second is a read.
+4. **Documentation.** The site's skills page names exactly the skills
+   in the package, and no statement in the README or the site
+   contradicts the tree. The first half is mechanical; the second is
+   a read.
 5. **Notes.** The release notes are derived from the merge commits
    on `dev` between the previous release tag and the candidate. Each
    merge must yield a line that says what landed. A merge that
@@ -198,11 +199,10 @@ and no `main` to move.
 - Release notes are the first mechanical consumer of ADR 0004's
   trailers. Until the history skill exists they are a `git log`
   between two tags; when it exists it can take the job over.
-- The README is checked mechanically only for its list of skills.
-  Its requirements/opinions section is regenerated from the manifest
-  (ADR 0013) rather than read; everything else in it is a read at
-  release time, and a documentation site would make that read larger.
-  The site is deferred, and this gate is where it would attach.
+- The site's skills page is checked mechanically for its list of
+  skills. The README's requirements/opinions section is regenerated
+  from the manifest (ADR 0013) rather than read; everything else in
+  the README, and the rest of the site, is a read at release time.
 - `.claude/` gains tracked content. ADR 0003's worktree bootstrap
   copies that directory for its untracked files, and is unaffected.
 - The eval runner can score any git ref, so an old release can be
