@@ -9,12 +9,9 @@ date: 2026-09-28
 
 ## Context
 
-The first external users arrive at a divisional away day in the week
-of 2026-09-28, with a public launch targeted for 2026-10-01. The
-README has grown past the skills outline it started as — it now covers
-install, the skills left to right, how the repo records its own work,
-a roadmap and a status caveat — but it still leaves a new user to
-discover myelin's operating contract by hitting it.
+The first external users arrived at a divisional away day in the week
+of 2026-09-28. The README had grown past a skills outline but still
+left a new user to discover myelin's operating contract by hitting it.
 
 The gap is not the skill descriptions. It is that the things a user
 *must* have set up, and the things myelin is *opinionated* about, are
@@ -27,23 +24,57 @@ correctly stops at `land` and reports rather than merging — but nothing
 tells them beforehand that this is a prerequisite, and one of them is a
 *decision they must make*, not a fact myelin can assert for them.
 
-The related question of whether myelin should *verify* these
-assumptions at runtime — a `SessionStart` hook or a `myelin doctor`
-command that fails loudly instead of trusting prose — is harness-shaped
-and under-determined. It is the executable twin of this one and is left
-to its own decision (see References). This ADR answers only what the
-README states, in prose, before launch.
+The project site (PR #227) now carries guides and docs adapted from
+the README, so the two hold hand-written copies of the same material
+that can drift. Only the manifest-generated sections cannot. The site's
+Getting started guide holds a hand-written requirements passage, and
+the site's Coming next tab already overlaps the README's Roadmap.
+
+Runtime verification of these assumptions is ADR 0013's decision. This
+ADR answers only what the README and site state, in prose.
 
 ## Decision
 
-The README states myelin's operating contract to a new user in prose,
-up front, as two explicit sections a reader meets before they run
-anything — not left implicit in the ADRs. The requirements and
-opinions are declared in a machine-readable manifest that is their
-single source of truth, and these README sections are regenerated from
-it — save the model floor, which `git-workflow` owns and the
-release-time README read still services (see Consequences); runtime
-verification of them is ADR 0013's job.
+The site is the source of truth for anything about using myelin. The
+README is minimal, to cut duplication while keeping friction low for a
+user who has seen only the README. It states myelin's operating
+contract in prose, up front, as sections a reader meets before running
+anything. The requirements and opinions are declared in a
+machine-readable manifest, their single source of truth, and the
+README sections and a site requirements page are both generated from it
+(`render-requirements.sh`) — save the model floor, which `git-workflow`
+owns and the release-time README read still services (see
+Consequences). Runtime verification is ADR 0013's job.
+
+### What the README keeps
+
+- A short description of what myelin is, the install command and a
+  link to the site.
+- The generated requirements, `gh pr merge` permission and opinions
+  sections, below.
+- The install-scope warning (below).
+- The notes for people working on myelin itself (not moved to a
+  `CONTRIBUTING.md`).
+- A one-line Status caveat ("Early stage, expect change").
+
+Everything else leaves the README for the site: Skills, Using myelin,
+Working in a worktree, and the Roadmap (the site's Coming next and the
+seed issues cover it).
+
+### The install-scope warning is generated into both places
+
+A stale global install silently outranks a project install of the same
+skill. The warning appears in the README and on the site, because we do
+not know where a user will see it and a link may not be enough. It is
+generated from one source into both, never hand-written twice. That
+source is a shared fragment, not the manifest, so the manifest keeps
+only checkable requirements and not advice.
+
+### The site's requirements page
+
+`render-requirements.sh` also generates a requirements page on the
+site from the same manifest, and Getting started links to it instead of
+carrying its own hand-written passage.
 
 ### Requirements — stated plainly, as an explicit section
 
@@ -95,29 +126,29 @@ meets it before it surprises them:
   a human's private one (ADR 0006). This convention was deferred from
   plan 0006 to be documented here.
 
-### Usage beyond install
-
-The README carries enough usage to drive the workflow end to end
-(discovery → ADR → plan → implementation, and how a skill is invoked),
-not only the install command it has today.
-
 ## Alternatives considered
 
 - **Verify at runtime instead of stating in prose** — a `SessionStart`
   hook or a `myelin doctor` command that checks the requirements and
   fails loudly. Not rejected on its merits; deferred — now decided in
   ADR 0013. It is
-  harness-shaped, under-determined (how much it knows about *this*
-  repo; how it handles the permission it cannot decide for the user),
-  and wants its own discovery. Prose ships now; the check is a later
-  decision (see References). The `gh pr merge` permission is the item
-  that most wants a check rather than prose a user skims, and is where
-  that decision will bite first.
+  harness-shaped and wanted its own discovery. Prose shipped first.
 - **Leave requirements and opinions implicit in the ADRs and
   frontmatter, linking out from the README.** The status quo. Rejected:
   it is exactly what produced the `gh pr merge` surprise. A user does
   not read `git-workflow`'s frontmatter or ADR 0003 before running the
   plugin, and "surface, don't bury" is the whole point of this item.
+- **The README as the main copy, or both copies kept by hand** — and,
+  earlier, the README carrying enough usage to drive the workflow end to
+  end (a "Usage beyond install" section). Reversed: the site now holds
+  that material, and two hand-written copies drift, which `site-update`
+  catches only when a branch changes behaviour.
+- **Leave the site's requirements hand-written**, relying on
+  `site-update` to catch drift. Rejected: the page is generated from the
+  manifest.
+- **Only a link to the install-scope warning in the README**, or a short
+  hand-written warning there with the full text on the site. Rejected: a
+  link may not be seen, and one generated source avoids a second copy.
 - **List the permission alongside the factual requirements.** Rejected:
   it is a decision the user must make, not a box to tick, and flattening
   it into the requirements list loses that it is deliberate and how to
@@ -132,14 +163,17 @@ not only the install command it has today.
   a coupling point serviced by the `release` skill's README read
   (ADR 0005) — an agent read fired every release that fixes any
   statement the tree contradicts on the release branch.
+- The README no longer lists the skills, so ADR 0005's gate 4 (the
+  README names exactly the skills in the package) needs its own
+  revision. The generated sections now also feed the site, so the
+  release regeneration covers both.
 - Prose does not enforce. A user can still ignore it and hit the wall
   the `gh pr merge` incident describes; closing that is the init-check
   decision's job, and its absence is felt until it lands. This ADR
   narrows the surprise to a user who skipped the README, not one who
   read it.
-- The seed convention from ADR 0006 is now documented in a shipped
-  artefact rather than waiting for a home, so plan 0006's dropped README
-  step is discharged here.
+- The seed convention from ADR 0006 is documented in the opinions
+  section, discharging plan 0006's dropped README step.
 
 ## References
 
