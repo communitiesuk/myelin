@@ -20,8 +20,8 @@ requirements page. This plan owns only the release skill's gate 4.
 1. **Rewrite gate 4 in `.claude/skills/release/SKILL.md` (section 7).**
    Edit the body only; the description is unchanged. Section 7 becomes:
 
-   - Mechanical half: the skills page's `### \`name\`` headings equal
-     the packed skills, replacing the README `N. **\`name\`**` grep:
+   - Mechanical half: the skills page's ``### `name` `` headings equal
+     the packed skills, replacing the README ``N. **`name`**`` grep:
 
      ```sh
      diff <(grep -oE '^### `[^`]+`' site/content/docs/skills.md | sed 's/.*`\(.*\)`/\1/' | sort) \
@@ -30,7 +30,8 @@ requirements page. This plan owns only the release skill's gate 4.
 
      Must print nothing.
    - Regeneration: run `render-requirements.sh` and update every place
-     in the README or on the site its output covers.
+     in the README or on the site its output covers, replacing only the
+     marked generated pieces and keeping their markers.
    - Read: replace the README-only read with one over `README.md` and
      `site/content/`, for every statement the manifest does not carry
      and the tree contradicts, fixed on the release branch. Name the
@@ -41,22 +42,22 @@ requirements page. This plan owns only the release skill's gate 4.
      of its date.
 
    Verify: `git diff` touches only section 7 (and any cross-reference to
-   it in the skill); `grep -nE '\*\*`name`\*\*|skills list'
-   .claude/skills/release/SKILL.md` prints nothing; with a pack from
+   it in the skill); `grep -nF '^[0-9]+\. \*\*' .claude/skills/release/SKILL.md`
+   (the old README skills-list regex) prints nothing; with a pack from
    `tessl plugin pack --output <scratch>/myelin.tgz`, the new `diff`
    prints nothing; removing a heading from a scratch copy of the skills
-   page makes it print the missing skill. Commit the edit.
+   page (substituting its path in the `diff`) makes it print the missing
+   skill. Commit the edit.
 
 2. **Complete the plan.** One commit deletes
    `plans/0026-release-gate-4-site-skills-page.md`. Its body says what
    the plan produced. Trailers go in the one block with
    `Co-Authored-By`: `Completes: plans/0026-release-gate-4-site-skills-page.md`
    and `Reconciles: .claude/skills/release/SKILL.md` (gate 4 read the
-   README's skills list and README-only prose). The other downstreams'
-   verdicts are recorded on this branch before landing, not here.
+   README's skills list and README-only prose).
 
-   Verify before committing: `git show --stat HEAD` shows only the
-   plan's deletion.
+   Verify before committing: `git diff --cached --stat` shows only
+   the plan's deletion.
 
 ## Verification
 
