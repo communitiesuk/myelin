@@ -8,9 +8,7 @@ deferred_reason: null
 
 # Make the README minimal and the site the source of truth
 
-Implements `docs/adr/0007-readme-requirements-and-opinions.md`. Related: plan 0026 (ADR 0005's gate 4) owns `.claude/skills/release/SKILL.md`; this plan does not touch it.
-
-**Dependency on plan 0026.** Once this plan's implementation lands, the README has no skills list, so release gate 4's current `diff` of it against the package fails, and its by-hand regeneration of README pieces no longer matches. Do not cut a release between this plan's implementation and plan 0026's.
+Implements `docs/adr/0007-readme-requirements-and-opinions.md`. Related: plan 0026 (ADR 0005's gate 4); this plan edits one sentence of `.claude/skills/release/SKILL.md` (Step 5).
 
 ## Steps
 
@@ -40,8 +38,8 @@ Files: new `site/content/docs/requirements.md` (reference, beside `docs/skills.m
 
 File: `README.md`.
 
-1. Check each section leaving has a home on the site: Skills (`docs/skills.md`), Using myelin (`guides/from-idea-to-change.md`), Working in a worktree (Getting started's "Where the agent works"), Roadmap (Coming next, which lists the project's open issues; run `gh issue list --label seed` and confirm each roadmap direction has a `seed` issue; for each that has none, file one, one `gh issue create` per call with the body in a visible file, and name it in the commit body). Add to the site only what is missing, and only if the ADR's "keeps" list cannot hold it.
-2. Rewrite the README as: the description; `## Installing` (the install command, kept with its line on the private plugin, and a link to the site, https://communitiesuk.github.io/myelin/); a short `### Install scope` heading above the `install-scope` block; `## Requirements` (the `required` block, the hand-written model-floor passage matching the site page's, and the `setup` hook sentence); the `opt-in` block under "Letting the agent land its own work" with the decisions-exempt sentence; `## Opinions` (the hand-written bullets and the `desirable` block, unchanged otherwise); `## How this repo records its own work` whole, including "Working on myelin itself", unchanged except that "the artefacts above" may change; `## Status` as one line ("Early stage, expect change."). Delete Skills, Using myelin, Working in a worktree and Roadmap.
+1. Check each section leaving has a home on the site: Skills (`docs/skills.md`), Using myelin (`guides/from-idea-to-change.md`), Working in a worktree (Getting started's "Where the agent works"), Roadmap (Coming next, which lists the project's open issues; run `gh issue list --label seed` and confirm each roadmap direction has a `seed` issue; for each that has none, file one, one `gh issue create` per call with the body in a visible file, and name it in the commit body; each new seed's body carries a `## Site summary`, so Coming next shows more than a bare title). Add to the site only what is missing, and only if the ADR's "keeps" list cannot hold it.
+2. Rewrite the README as: the description; `## Installing` (the install command, kept with its line on the private plugin, and a link to the site, https://communitiesuk.github.io/myelin/); a short `### Install scope` heading above the `install-scope` block; `## Requirements` (the `required` block, the hand-written model-floor passage matching the site page's, and the `setup` hook sentence); the `opt-in` block under `### Letting the agent land its own work` (under `## Requirements`) with the decisions-exempt sentence; `## Opinions` (the hand-written bullets and the `desirable` block, unchanged otherwise); `## How this repo records its own work` whole, including "Working on myelin itself", unchanged except that "the artefacts above" may change; `## Status` as one line ("Early stage, expect change."). Delete Skills, Using myelin, Working in a worktree and Roadmap.
 3. Replace the old `<!-- Generated from ... -->` markers with the Step 1 markers, then run `--sync`.
 4. `render-requirements.sh --check README.md` exits 0; `grep '^## ' README.md` prints exactly Installing, Requirements, Opinions, How this repo records its own work, Status; `grep -n '^### Working in a worktree' README.md` prints nothing; the links to the site (https://communitiesuk.github.io/myelin/) and the `docs/` paths exist.
 5. Commit, with the trailer `Reconciles: README.md` (ADR 0012) in the last paragraph with `Co-Authored-By`.
@@ -58,7 +56,7 @@ File: new `skills/setup/scripts/tests/sync.sh`.
 ### Step 5. Build the site and align the rest of it
 
 1. Build with `gh` authenticated (`SITE_OFFLINE=1` does not stop the issues lookup): `bash "$SKILL_DIR/core/build.sh" . <scratch>/out` using the `site-setup` skill, and confirm `<scratch>/out/public/docs/requirements/` exists and Getting started links to it. Markers must not render as visible text.
-2. Load `site-update`: bring `docs/skills.md`, `docs/git-workflow.md` and the guides in line with this change, editing only what it contradicts.
+2. Load `site-update`: bring `docs/skills.md`, `docs/git-workflow.md` and the guides in line with this change, editing only what it contradicts. Reduce the "Model requirements" section of `docs/skills.md` to a link to the requirements page, so the site states the floor once. In release gate 4 of `.claude/skills/release/SKILL.md` (section 7), change the sentence naming where the floor appears "today" from `README.md` and that section to `README.md` and `site/content/docs/requirements.md`.
 3. Load `site-writing`: write the per-PR entry under `site/content/changes/`, which the site check requires, plus the weekly summary under `site/content/summaries/` if the check reports one due.
 4. Commit.
 
@@ -73,4 +71,5 @@ Delete this file in the final commit on the implementation branch. Body: what th
 - `bash skills/setup/scripts/render-requirements.sh` with no arguments prints output identical to the scratch copy saved in Step 1 (`diff` shows nothing).
 - The site builds (with `gh` authenticated); `/docs/requirements/` renders the requirements, opt-in line `Bash(gh pr merge *)` and model floor, and Getting started links to it.
 - `grep '^## ' README.md` shows only: Installing, Requirements, Opinions, How this repo records its own work, Status.
+- `grep -rn majerr` over the `install-scope` fragment, `README.md` and `site/content/guides/getting-started.md` prints nothing.
 - The README step's commit carries `Reconciles: README.md`.
