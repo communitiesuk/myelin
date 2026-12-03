@@ -43,7 +43,7 @@ anything. The requirements and opinions are declared in a
 machine-readable manifest, their single source of truth, and the
 README sections and a site requirements page are both generated from it
 (`render-requirements.sh`) — save the model floor, which `git-workflow`
-owns and the release-time read still services (see Consequences). Runtime verification is ADR 0013's job.
+owns and the release-time read still services (see Consequences).
 
 ### What the README keeps
 
@@ -93,7 +93,7 @@ floor, as the README does.
   skill's `compatibility` frontmatter currently lands on rather than
   let a weak-model user conclude the skill is broken. As of
   2026-09-28 that is *no floor* (measured on deepseek-v4.1-flash); the
-  README follows the frontmatter if it moves.
+  README and the site page follow the frontmatter if it moves.
 
 ### The `gh pr merge` permission is stated as a deliberate choice, with the opt-in
 
@@ -162,14 +162,12 @@ meets it before it surprises them:
   `git-workflow`'s frontmatter, stays outside the manifest and remains
   a coupling point serviced by ADR 0005's release-time read of the
   README and the site.
-- The README no longer lists the skills. ADR 0005, revised on its own
-  branch merged alongside this one, makes gate 4 check the site's skills
-  page instead, and its no-contradiction read cover the site. The
-  generated sections also feed the site, so release regeneration covers
-  both.
+- The README no longer lists the skills. ADR 0005's gate 4 checks the
+  site's skills page instead, and its no-contradiction read covers the
+  site.
 - Prose does not enforce. A user can still ignore it and hit the wall
   the `gh pr merge` incident describes; ADR 0013's runtime check
-  closes that, for the README and the site alike. This ADR narrows the
+  closes that. This ADR narrows the
   surprise to a user who skipped both.
 - The seed convention from ADR 0006 is documented in the opinions
   section, discharging plan 0006's dropped README step.
@@ -185,8 +183,8 @@ meets it before it surprises them:
   trailer conventions the README already states and that the opinions
   section keeps consistent with.
 - `docs/adr/0005-releases.md` — gate 4, the documentation gate that
-  checks the site's skills page and reads the README and site, and the model-floor / release-gate pin the
-  requirements section reflects.
+  checks the site's skills page and reads the README and site, and the
+  model-floor / release-gate pin the requirements section reflects.
 - `docs/adr/0006-where-do-captured-ideas-live.md` — the user-owned seed
   store and read-not-write rule the opinions section documents, deferred
   here from plan 0006.
@@ -195,4 +193,4 @@ meets it before it surprises them:
 - `docs/adr/0013-requirements-declared-and-verified.md` — the runtime
   verification of these same requirements, and the machine-readable
   manifest that is now their single source of truth, from which these
-  README sections are regenerated.
+  README sections and the site requirements page are generated.
