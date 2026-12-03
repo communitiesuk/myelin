@@ -81,8 +81,13 @@ _src="${BASH_SOURCE[0]}"
 _dir="${_src%/*}"
 [ "$_dir" = "$_src" ] && _dir="."
 MANIFEST="$_dir/../manifest.json"
+FRAGMENT="$_dir/../install-scope.md"
+OPEN_PREFIX='<!-- generated: render-requirements.sh --part '
+OPEN_SUFFIX='; do not hand-edit -->'
+CLOSE_MARKER='<!-- end generated -->'
 
 usage() { sed -n '2,/^$/p' "$_src" 2>/dev/null | sed 's/^# \{0,1\}//'; }
+err() { printf 'render-requirements: %s\n' "$*" >&2; }
 
 # Emit the items of manifest group $1 (required|desirable) as Markdown
 # bullets: label in bold, then prose, then the fix — the fix_command in
@@ -97,31 +102,156 @@ emit_bullets() {
   ' "$MANIFEST"
 }
 
-# Emit the reported opt-in item as the "Letting the agent land its own
-# work" subsection: its prose, then its opt-in line verbatim in a fenced
-# block, then its note. The line is printed, never checked and never set.
-emit_reported() {
+# Emit the reported opt-in item's body: its prose, then its opt-in line
+# verbatim in a fenced block, then its note. The line is printed, never
+# checked and never set.
+emit_opt_in() {
   local prose line note
   prose="$(jq -r '.reported[0].prose' "$MANIFEST")"
   line="$(jq -r '.reported[0].opt_in_line' "$MANIFEST")"
   note="$(jq -r '.reported[0].note' "$MANIFEST")"
-  printf '### Letting the agent land its own work\n\n'
   printf '%s\n\n' "$prose"
   printf '```\n%s\n```\n\n' "$line"
   printf '%s\n' "$note"
 }
 
+# Emit the reported item as the "Letting the agent land its own work"
+# subsection: a heading above the opt-in body.
+emit_reported() {
+  printf '### Letting the agent land its own work\n\n'
+  emit_opt_in
+}
+
+# True when $1 names a known part.
+known_part() {
+  case "$1" in required|desirable|opt-in|install-scope) return 0 ;; *) return 1 ;; esac
+}
+
+# Emit part $1 (a known part name) to stdout, with no heading.
+emit_part() {
+  case "$1" in
+    required)
+      printf 'Before you run myelin in a repository, it needs:\n\n'
+      emit_bullets required ;;
+    desirable) emit_bullets desirable ;;
+    opt-in) emit_opt_in ;;
+    install-scope) printf '%s\n' "$(cat "$FRAGMENT")" ;;
+  esac
+}
+
+# Render FILE ($1) with every generated block replaced by its part's
+# output, writing the result to $2. Each block whose current content
+# differs from the part is named on stderr as stale when $3 is "check".
+# Returns 0 when the file is well formed and (for check) current, 1 on
+# a stale block (check only), 2 when the file is missing, has no
+# markers, names an unknown part or has an unpaired marker. Messages
+# name the file and, where there is one, the part.
+render_file() {
+  local file="$1" out="$2" mode="$3"
+  local line name="" inblock=0 n=0 lineno=0 status=0 current="" expected
+
+  if [ ! -f "$file" ]; then err "$file: file not found"; return 2; fi
+  : > "$out"
+  while IFS= read -r line || [ -n "$line" ]; do
+    lineno=$((lineno + 1))
+    case "$line" in
+      "$OPEN_PREFIX"*"$OPEN_SUFFIX")
+        if [ "$inblock" -eq 1 ]; then
+          err "$file: line $lineno: opener inside the '$name' block (unpaired marker)"
+          return 2
+        fi
+        name="${line#"$OPEN_PREFIX"}"; name="${name%"$OPEN_SUFFIX"}"
+        if ! known_part "$name"; then
+          err "$file: line $lineno: unknown part '$name'"
+          return 2
+        fi
+        inblock=1; n=$((n + 1)); current=""
+        printf '%s\n' "$line" >> "$out"
+        ;;
+      "$CLOSE_MARKER")
+        if [ "$inblock" -eq 0 ]; then
+          err "$file: line $lineno: closing marker with no opener (unpaired marker)"
+          return 2
+        fi
+        expected="$(emit_part "$name")"$'\n'
+        if [ "$current" != "$expected" ]; then
+          [ "$mode" = check ] && { err "$file: block '$name' is stale"; status=1; }
+        fi
+        printf '%s' "$expected" >> "$out"
+        printf '%s\n' "$line" >> "$out"
+        inblock=0
+        ;;
+      *)
+        if [ "$inblock" -eq 1 ]; then
+          current="$current$line"$'\n'
+        else
+          printf '%s\n' "$line" >> "$out"
+        fi
+        ;;
+    esac
+  done < "$file"
+
+  if [ "$inblock" -eq 1 ]; then
+    err "$file: the '$name' block has no closing marker (unpaired marker)"
+    return 2
+  fi
+  if [ "$n" -eq 0 ]; then err "$file: no generated markers"; return 2; fi
+
+  # Keep a missing final newline missing, so text outside the blocks is
+  # byte-identical.
+  if [ -s "$file" ] && [ -n "$(tail -c 1 "$file")" ]; then
+    local tmp="$out.nl"
+    head -c "$(($(wc -c < "$out") - 1))" "$out" > "$tmp" && mv "$tmp" "$out"
+  fi
+  return "$status"
+}
+
+# Sync or check (mode $1) each FILE in the remaining arguments. Every
+# file is processed; returns 1 when any failed.
+run_files() {
+  local mode="$1"; shift
+  if [ "$#" -eq 0 ]; then err "--$mode needs at least one FILE"; return 1; fi
+  local f rc failed=0 tmp
+  tmp="$(mktemp)"
+  for f in "$@"; do
+    rc=0
+    render_file "$f" "$tmp" "$mode" || rc=$?
+    if [ "$rc" -ne 0 ]; then failed=1; continue; fi
+    if [ "$mode" = sync ] && ! cmp -s "$tmp" "$f"; then
+      cat "$tmp" > "$f"
+    fi
+  done
+  rm -f "$tmp" "$tmp.nl"
+  return "$failed"
+}
+
 main() {
+  local mode=whole part=""
   case "${1:-}" in
     -h|--help) usage; return 0 ;;
     "") ;;
-    *) printf 'render-requirements: unknown argument: %s\n' "$1" >&2; return 1 ;;
+    --part)
+      mode=part; part="${2:-}"
+      if ! known_part "$part"; then err "unknown part: '$part' (one of required, desirable, opt-in, install-scope)"; return 1; fi
+      if [ "$#" -gt 2 ]; then err "unexpected argument after --part $part: $3"; return 1; fi
+      ;;
+    --sync|--check) mode="${1#--}" ;;
+    *) err "unknown argument: $1"; return 1 ;;
   esac
 
   if [ ! -f "$MANIFEST" ]; then
-    printf 'render-requirements: manifest not found at %s\n' "$MANIFEST" >&2
+    err "manifest not found at $MANIFEST"
     return 1
   fi
+  if [ ! -f "$FRAGMENT" ] && [ "$mode" != whole ]; then
+    err "install-scope fragment not found at $FRAGMENT"
+    return 1
+  fi
+
+  case "$mode" in
+    part) emit_part "$part"; return 0 ;;
+    sync|check) shift; run_files "$mode" "$@"; return ;;
+  esac
 
   printf '## Requirements\n\n'
   printf 'Before you run myelin in a repository, it needs:\n\n'
