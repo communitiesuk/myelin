@@ -1,6 +1,6 @@
 ---
 title: Make the README minimal and the site the source of truth
-status: draft
+status: in-progress
 adr: 0007
 date: 2026-12-03
 deferred_reason: null
