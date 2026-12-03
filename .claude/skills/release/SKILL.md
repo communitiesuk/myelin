@@ -69,22 +69,18 @@ Calibration history. 2026-09-23, run `01a0cde0-ed00-7335-8084-f7eff8b070e3` on d
 
 ## 7. Gate 4 — documentation
 
+First, the project site's skills page must name exactly the packaged skills:
+
 ```sh
-diff <(grep -oE '^[0-9]+\. \*\*`[^`]+`' README.md | sed 's/.*`\(.*\)`/\1/' | sort) \
+diff <(grep -oE '^### `[^`]+`' site/content/docs/skills.md | sed 's/.*`\(.*\)`/\1/' | sort) \
      <(tar tzf <scratch>/myelin.tgz | grep -oE 'skills/[^/]+/' | sed 's#skills/##;s#/##' | sort -u)
 ```
 
 Must print nothing.
 
-Then regenerate the README's manifest-owned sections from the single source of truth rather than only reading them. Run `skills/setup/scripts/render-requirements.sh` and update each manifest-backed piece of the README to match its output, wherever that piece sits:
+Then regenerate what the manifest carries rather than reading it. Run `skills/setup/scripts/render-requirements.sh` and update every place in the README or on the site its output covers, replacing only the marked generated pieces and keeping their markers, so no one hand-edits them out of step with `skills/setup/manifest.json`.
 
-- the REQUIRED requirement bullets, under `## Requirements`;
-- the merge-settings DESIRABLE opinion — the merge-commits-only bullet — under `## Opinions`;
-- the `gh pr merge` opt-in subsection, with its exact line `Bash(gh pr merge *)`.
-
-These three are all the script emits; it does **not** own the rest of `## Opinions`, so replace only those pieces, not the whole section. Leave a note on the regenerated sections that they are manifest-generated, so no one hand-edits them out of step with `skills/setup/manifest.json`.
-
-Then read the README once for the remainder the manifest does **not** own — the `git-workflow` model floor and the non-manifest Opinions prose — looking for any statement the tree contradicts, and fix it on this branch if found.
+Then read `README.md` and `site/content/` once for everything the manifest does **not** carry, looking for any statement the tree contradicts, and fix it on this branch if found. Name the model floor explicitly: compare each place it appears (today `README.md` and the "Model requirements" section of `site/content/docs/skills.md`) with each skill's `compatibility` frontmatter. A dated entry (`changes/`, `summaries/`) is judged as of its date.
 
 ## 8. Gate 5 — notes
 
