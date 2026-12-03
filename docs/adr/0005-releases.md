@@ -117,9 +117,11 @@ and `main` does not move.
    previous run, so its own run is the record and cannot fail this
    gate.
 4. **Documentation.** The project site's skills page names exactly the
-   skills in the package, and no statement in the README or the site's
-   hand-written pages contradicts the tree. The first half is mechanical; the second is
-   a read.
+   skills in the package, and nothing in the README or on the site
+   that the manifest does not carry contradicts the tree, the model
+   floor included wherever it appears. The first half is mechanical;
+   the second is a read. What the manifest carries is regenerated
+   (ADR 0013) rather than read.
 5. **Notes.** The release notes are derived from the merge commits
    on `dev` between the previous release tag and the candidate. Each
    merge must yield a line that says what landed. A merge that
@@ -204,10 +206,9 @@ and no `main` to move.
 - Release notes are the first mechanical consumer of ADR 0004's
   trailers. Until the history skill exists they are a `git log`
   between two tags; when it exists it can take the job over.
-- The site's skills page is checked mechanically for its list of
-  skills. What the manifest carries is regenerated (ADR 0013) rather
-  than read; everything else in the README, and the site's
-  hand-written pages, is a read at release time.
+- What the manifest carries is regenerated (ADR 0013) rather than
+  read; everything else in the README and on the site, the model
+  floor included, is a read at release time.
 - `.claude/` gains tracked content. ADR 0003's worktree bootstrap
   copies that directory for its untracked files, and is unaffected.
 - The eval runner can score any git ref, so an old release can be
@@ -235,12 +236,12 @@ and no `main` to move.
 - `docs/adr/0004-where-does-history-live.md` — the rule against
   stale files in the tree that rules out a changelog, and the
   trailer table this decision leaves unchanged.
-- `docs/adr/0013-requirements-declared-and-verified.md` — the
-  manifest from which gate 4 regenerates the README's
-  requirements/opinions section instead of reading it.
 - `docs/adr/0007-readme-requirements-and-opinions.md` — the project
   site as the source of truth, and the minimal README that moves the
   skills list there, which gate 4 now follows.
+- `docs/adr/0013-requirements-declared-and-verified.md` — the
+  manifest from which gate 4 regenerates the README's
+  requirements/opinions section instead of reading it.
 - `tessl plugin publish --help`, `tessl eval run --help` — the
   `--dry-run`, `--context`, `--agent` and `--model` flags the gates
   rely on. `--arms-json` varies agent, model and context inclusion
