@@ -18,24 +18,18 @@ The plugin is private to the `aaai` organisation on tessl, so it does not
 appear in the public registry. Every member of the organisation can
 install it.
 
-**Install in one place only.** The agent picks a personal (global)
-install over a project install of the same skill, without warning. If
-you install myelin both globally and into a repository, the global copy
-wins, and an out-of-date global copy keeps winning after you update the
-project. Either install into each project, or install globally and keep
-that copy current with `tessl install -g mhclg-aaai/myelin`.
+<!-- generated: render-requirements.sh --part install-scope; do not hand-edit -->
+**A stale global install silently wins.** Claude Code resolves same-named skills by a fixed precedence — personal (`~/.claude/skills`) outranks project (`.claude/skills`) — and a tessl install uses the same bare name (`tessl__<skill>`) in every scope. So a global install silently outranks a project install of the same skill, with no error: if you install myelin both globally and into a repository, the global copy wins, and a stale global copy keeps winning even after you update the repository's copy. A stale install left under an earlier workspace name, such as `communitiesuk/`, lingers and keeps shadowing until it is removed — removing the current install does not touch it, and an uninstall can leave the `~/.claude/skills/tessl__*` symlinks behind, dangling.
+
+Until myelin distributes as a namespaced plugin, keep out of this trap: install in one scope, keep a global install current (`tessl install -g mhclg-aaai/myelin`), and remove any myelin install under an earlier workspace name.
+<!-- end generated -->
 
 ## 2. Check the repository is ready
 
-myelin needs:
-
-- **git** and **Bash**, because the branching and landing steps are a
-  shell script that drives git;
-- the **host's command-line tool** where the repository has a remote
-  (`gh` for GitHub), so the agent can open and merge pull requests;
-- a **trunk it can find**: a local `dev` branch, else a local `develop`,
-  else whatever `origin/HEAD` points to. If none of these exists, run
-  `git remote set-head origin -a`.
+myelin needs `git`, Bash, the host's command-line tool (`gh` for GitHub)
+where the repository has a remote, and a trunk it can find. The
+[requirements](../../docs/requirements/) page lists each one and how to
+fix it, and what myelin recommends of the host.
 
 You do not have to check these yourself. Whenever a session starts,
 myelin checks the repository and reports anything missing. To run the
@@ -43,24 +37,12 @@ same check on demand, and have the agent offer fixes, ask it to
 "check myelin's setup": that loads the `setup` skill. It changes nothing
 without your consent.
 
-The check also recommends that the host allows **merge commits only**
-(no squash or rebase merges), so that landed work keeps its individual
-commits and the history the other skills read from them.
-
 ## 3. Decide whether the agent may land its own work
 
-myelin lands most work by merging its pull request. That needs your
-agent's permission to run the merge command. Without it, the agent opens
-the pull request and stops, and the work waits for you to merge it. This
-is deliberate, not a failure.
-
-To let the agent land work unattended, allow this command in
-`.claude/settings.json` (shared with everyone who uses the repository)
-or `.claude/settings.local.json` (your clone only):
-
-```
-Bash(gh pr merge *)
-```
+myelin lands most work by merging its pull request, which needs your
+agent's permission to run the merge command. Without it, the work waits
+for you to merge it. The [requirements](../../docs/requirements/#letting-the-agent-land-its-own-work)
+page gives the line to allow and where to put it.
 
 Decisions are exempt either way. A pull request that adds, revises or
 abandons an architecture decision record (ADR) is always left for a

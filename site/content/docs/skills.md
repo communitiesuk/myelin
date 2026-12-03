@@ -83,6 +83,6 @@ start of every session.
 
 ## Model requirements
 
-Some skills may state a *model floor*: the least capable model they are
-known to run reliably on. A skill states any floor in its frontmatter.
-`git-workflow` states none; it was measured to work on a small model.
+The model floor, the least capable model a skill is known to run
+reliably on, is stated on the [requirements](../requirements/#the-model-floor)
+page.
