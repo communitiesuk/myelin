@@ -116,9 +116,12 @@ and `main` does not move.
    recorded by the plan, not fixed here. The first release has no
    previous run, so its own run is the record and cannot fail this
    gate.
-4. **Documentation.** The `README.md` names exactly the skills in
-   the package, and no statement in it contradicts the tree. The
-   first half is mechanical; the second is a read.
+4. **Documentation.** The project site's skills page names exactly the
+   skills in the package, and nothing in the README or on the site
+   that the manifest does not carry contradicts the tree, the model
+   floor included wherever it appears. The first half is mechanical;
+   the second is a read. What the manifest carries is regenerated
+   (ADR 0013) rather than read.
 5. **Notes.** The release notes are derived from the merge commits
    on `dev` between the previous release tag and the candidate. Each
    merge must yield a line that says what landed. A merge that
@@ -172,6 +175,11 @@ and no `main` to move.
   source per run, so a second plugin version cannot be an arm. The
   previous release's own recorded run serves instead, at no extra
   cost, provided agent and model are pinned so the runs compare.
+- **Gate 4 checking the README's skills list.** The original form of
+  gate 4, reversed when the list moved to the project site (ADR
+  0007). Keeping a bare list in the README so the gate holds was
+  rejected: it contradicts the minimal README and duplicates the
+  list.
 - **Blocking merges into `dev` on the full eval run.** Rejected. ADR
   0002 deliberately lets a skill merge with a failing scenario as
   its improvement queue. The full run belongs at release, where a
@@ -198,11 +206,6 @@ and no `main` to move.
 - Release notes are the first mechanical consumer of ADR 0004's
   trailers. Until the history skill exists they are a `git log`
   between two tags; when it exists it can take the job over.
-- The README is checked mechanically only for its list of skills.
-  Its requirements/opinions section is regenerated from the manifest
-  (ADR 0013) rather than read; everything else in it is a read at
-  release time, and a documentation site would make that read larger.
-  The site is deferred, and this gate is where it would attach.
 - `.claude/` gains tracked content. ADR 0003's worktree bootstrap
   copies that directory for its untracked files, and is unaffected.
 - The eval runner can score any git ref, so an old release can be
@@ -230,6 +233,9 @@ and no `main` to move.
 - `docs/adr/0004-where-does-history-live.md` — the rule against
   stale files in the tree that rules out a changelog, and the
   trailer table this decision leaves unchanged.
+- `docs/adr/0007-readme-requirements-and-opinions.md` — the project
+  site as the source of truth, and the minimal README that moves the
+  skills list there, which gate 4 now follows.
 - `docs/adr/0013-requirements-declared-and-verified.md` — the
   manifest from which gate 4 regenerates the README's
   requirements/opinions section instead of reading it.
