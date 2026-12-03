@@ -17,7 +17,7 @@ How to use myelin, what each skill does and how its workflow runs are on the pro
 <!-- generated: render-requirements.sh --part install-scope; do not hand-edit -->
 **A stale global install silently wins.** Claude Code resolves same-named skills by a fixed precedence — personal (`~/.claude/skills`) outranks project (`.claude/skills`) — and a tessl install uses the same bare name (`tessl__<skill>`) in every scope. So a global install silently outranks a project install of the same skill, with no error: if you install myelin both globally and into a repository, the global copy wins, and a stale global copy keeps winning even after you update the repository's copy. A stale install left under an earlier workspace name, such as `communitiesuk/`, lingers and keeps shadowing until it is removed — removing the current install does not touch it, and an uninstall can leave the `~/.claude/skills/tessl__*` symlinks behind, dangling.
 
-Until myelin distributes as a namespaced plugin, keep out of this trap: install in one scope, keep a global install current (`tessl install -g mhclg-aaai/myelin`), and remove any myelin install under an earlier workspace name.
+Keep out of this trap: install in one scope, keep a global install current (`tessl install -g mhclg-aaai/myelin`), and remove any myelin install under an earlier workspace name.
 <!-- end generated -->
 
 ## Requirements
